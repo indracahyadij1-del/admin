@@ -25,10 +25,4 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 
-# Kafka/Debezium (local development only)
-docker-compose.yml
-debezium-connector-supabase.json
-setup-debezium.bat
-README-debezium-supabase.md
-supabase-cdc-setup.sql
-poller/
+# Logs

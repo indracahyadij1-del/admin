@@ -1,0 +1,36 @@
+{
+  "name": "supabase-postgres-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+
+    "database.hostname": "db.gojsozmyuqghxzpqtnxn.supabase.co",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "YOUR_SUPABASE_DB_PASSWORD",
+    "database.dbname": "postgres",
+
+    "database.server.name": "supabase-db",
+    "table.include.list": "public.*",
+
+    "plugin.name": "pgoutput",
+
+    "publication.autocreate.mode": "filtered",
+    "slot.name": "debezium_slot",
+
+    "topic.prefix": "supabase",
+
+    "snapshot.mode": "initial",
+    "snapshot.locking.mode": "none",
+
+    "decimal.handling.mode": "double",
+    "time.precision.mode": "connect",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false",
+
+    "heartbeat.interval.ms": "10000",
+    "heartbeat.topics.prefix": "heartbeat"
+  }
+}
