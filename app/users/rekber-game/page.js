@@ -21,114 +21,127 @@ function formatDate(dateStr) {
   });
 }
 
-function badgeStatus(status) {
-  const s = status?.toUpperCase() || '';
-  if (s === 'APPROVED' || s === 'SUCCESS' || s === 'SELESAI' || s === 'COMPLETED' || s === 'RELEASED') {
-    return { bg: '#064e3b', color: '#34d399', border: '#065f46' };
-  }
-  if (s === 'PENDING' || s === 'MENUNGGU_DANA' || s === 'MENUNGGU_KONFIRMASI') {
-    return { bg: '#78350f', color: '#fbbf24', border: '#92400e' };
-  }
-  if (s === 'REJECTED' || s === 'CANCELLED') {
-    return { bg: '#7f1d1d', color: '#f87171', border: '#991b1b' };
-  }
-  if (s === 'LOCKED') {
-    return { bg: '#1e3a5f', color: '#60a5fa', border: '#1e40af' };
-  }
-  return { bg: '#334155', color: '#94a3b8', border: '#475569' };
-}
+// ============ REUSABLE COMPONENTS ============
 
-function getStatusLabel(status) {
-  const labels = {
-    'MENUNGGU_DANA': 'Menunggu Dana',
-    'MENUNGGU_KONFIRMASI': 'Menunggu Konfirmasi',
-    'SELESAI': 'Selesai',
-    'COMPLETED': 'Completed',
-    'PENDING': 'Pending',
-    'APPROVED': 'Approved',
-    'REJECTED': 'Rejected',
-    'LOCKED': 'Locked (Dana Masuk)',
-    'RELEASED': 'Released (Dana ke Seller)',
-    'CANCELLED': 'Cancelled',
+function StatusBadge({ status }) {
+  const styles = {
+    APPROVED: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    SUCCESS: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    SELESAI: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    COMPLETED: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    RELEASED: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    PENDING: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+    MENUNGGU_DANA: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+    MENUNGGU_KONFIRMASI: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+    REJECTED: 'bg-red-500/20 text-red-400 border-red-500/30',
+    CANCELLED: 'bg-red-500/20 text-red-400 border-red-500/30',
+    LOCKED: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
   };
-  return labels[status] || status;
+
+  const labels = {
+    MENUNGGU_DANA: 'Menunggu Dana',
+    MENUNGGU_KONFIRMASI: 'Menunggu Konfirmasi',
+    SELESAI: 'Selesai',
+    COMPLETED: 'Completed',
+    PENDING: 'Pending',
+    APPROVED: 'Approved',
+    REJECTED: 'Rejected',
+    LOCKED: 'Locked (Dana Masuk)',
+    RELEASED: 'Released (Dana ke Seller)',
+    CANCELLED: 'Cancelled',
+  };
+
+  const style = styles[status?.toUpperCase()] || 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+
+  return (
+    <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${style}`}>
+      {labels[status] || status}
+    </span>
+  );
 }
 
-const S = {
-  container: { minHeight: '100vh', background: '#020617', color: '#f1f5f9', fontFamily: 'system-ui, sans-serif' },
-  header: { position: 'sticky', top: 0, zIndex: 40, background: 'rgba(15, 23, 42, 0.95)', backdropFilter: 'blur(8px)', borderBottom: '1px solid #1e293b', padding: '16px 24px' },
-  headerInner: { maxWidth: '1400px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' },
-  dot: (c) => ({ width: '8px', height: '8px', borderRadius: '50%', background: c ? '#22c55e' : '#ef4444', animation: c ? 'pulse 2s infinite' : 'none' }),
-  grid: { maxWidth: '1400px', margin: '24px auto', padding: '0 24px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' },
-  card: { background: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', padding: '16px' },
-  cardLabel: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' },
-  cardValue: { fontSize: '32px', fontWeight: '700', marginTop: '8px' },
-  tab: (a) => ({ padding: '12px 20px', fontWeight: '500', cursor: 'pointer', borderBottom: '2px solid', borderColor: a ? '#06b6d4' : 'transparent', color: a ? '#22d3ee' : '#94a3b8', background: 'none', fontSize: '14px' }),
-  tableWrapper: { background: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', overflow: 'hidden' },
-  th: { padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', textTransform: 'uppercase', color: '#94a3b8', background: 'rgba(30, 41, 59, 0.5)' },
-  td: { padding: '12px 16px', borderTop: '1px solid #1e293b' },
-  toast: (isRoom) => ({
-    position: 'fixed', top: '16px', right: '16px', zIndex: 50,
-    background: isRoom ? 'rgba(30, 58, 138, 0.95)' : 'rgba(88, 28, 135, 0.95)',
-    border: `1px solid ${isRoom ? '#3b82f6' : '#a855f7'}`,
-    borderRadius: '12px', padding: '16px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-    maxWidth: '320px', animation: 'slideIn 0.3s ease-out'
-  }),
-  btn: (v, d) => ({
-    padding: '6px 14px', borderRadius: '6px', fontSize: '13px', fontWeight: '500', cursor: d ? 'not-allowed' : 'pointer',
-    background: v === 'primary' ? '#059669' : v === 'danger' ? '#dc2626' : v === 'info' ? '#2563eb' : '#475569',
-    color: '#fff', opacity: d ? 0.5 : 1, border: 'none', transition: 'all 0.2s'
-  }),
-  search: { padding: '8px 16px', background: '#1e293b', border: '1px solid #334155', borderRadius: '8px', color: '#fff', fontSize: '14px', outline: 'none', width: '200px' },
-  center: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center' },
-  spinner: { width: '48px', height: '48px', border: '3px solid #1e293b', borderTopColor: '#06b6d4', borderRadius: '50%', animation: 'spin 1s linear infinite' },
-  liveBadge: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: '#0f172a', border: '1px solid #1e293b', borderRadius: '9999px', fontSize: '12px' },
-  green: '#22c55e',
-  red: '#ef4444',
-  blue: '#3b82f6',
-  amber: '#f59e0b',
-  purple: '#a855f7',
-};
+function Button({ variant = 'default', disabled = false, onClick, children, className = '' }) {
+  const variants = {
+    primary: 'bg-emerald-600 hover:bg-emerald-500 text-white',
+    danger: 'bg-red-600 hover:bg-red-500 text-white',
+    info: 'bg-blue-600 hover:bg-blue-500 text-white',
+    default: 'bg-slate-600 hover:bg-slate-500 text-white',
+  };
 
-function Toast({ n, onClose }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`
+        px-3 py-1.5 rounded-lg text-xs font-medium
+        transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed
+        ${variants[variant]} ${className}
+      `}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Toast({ notification, onClose }) {
   useEffect(() => {
     const t = setTimeout(onClose, 6000);
     return () => clearTimeout(t);
   }, [onClose]);
 
-  const isDeposit = n.table === 'transaksi_deposit';
-  const isWithdrawal = n.table === 'transaksi_penarikan';
-  const isRoom = n.table === 'transaksi_rekber';
+  const { table, new: data } = notification;
+  const isRoom = table === 'transaksi_rekber';
+  const isDeposit = table === 'transaksi_deposit';
+  const isWithdrawal = table === 'transaksi_penarikan';
 
-  let icon = '🔔';
-  let title = 'Notifikasi';
-  let user = n.new?.nama_user || n.new?.nama_seller || '-';
-  let amount = n.new?.jumlah_deposit || n.new?.jumlah_penarikan || n.new?.nominal_transaksi;
+  const configs = {
+    transaksi_rekber: { icon: '🏠', title: 'Room Baru!', bg: 'from-blue-600 to-blue-700', border: 'border-blue-500' },
+    transaksi_deposit: { icon: '💰', title: 'Deposit Baru!', bg: 'from-emerald-600 to-emerald-700', border: 'border-emerald-500' },
+    transaksi_penarikan: { icon: '🏧', title: 'Penarikan Baru!', bg: 'from-purple-600 to-purple-700', border: 'border-purple-500' },
+  };
 
-  if (isDeposit) { icon = '💰'; title = 'Deposit Baru!'; }
-  if (isWithdrawal) { icon = '🏧'; title = 'Penarikan Baru!'; }
-  if (isRoom) { icon = '🏠'; title = 'Room Baru!'; }
+  const config = configs[table] || { icon: '🔔', title: 'Notifikasi', bg: 'from-slate-600 to-slate-700', border: 'border-slate-500' };
+  const user = data?.nama_user || data?.nama_seller || '-';
+  const amount = data?.jumlah_deposit || data?.jumlah_penarikan || data?.nominal_transaksi;
 
   return (
-    <div style={S.toast(isRoom)}>
-      <style>{`
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-      `}</style>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-        <div style={{ fontSize: '24px' }}>{icon}</div>
-        <div style={{ flex: 1 }}>
-          <p style={{ fontWeight: '600', color: '#fff', margin: 0 }}>{title}</p>
-          <p style={{ fontSize: '14px', color: '#cbd5e1', marginTop: '4px' }}>{user}</p>
-          {amount > 0 && <p style={{ fontSize: '18px', fontWeight: '700', color: '#fff', marginTop: '4px' }}>{money(amount)}</p>}
-          <p style={{ fontSize: '12px', color: '#64748b', marginTop: '8px' }}>{formatDate(n.new?.created_at)}</p>
+    <div className={`fixed top-4 right-4 z-50 p-4 rounded-xl bg-gradient-to-br ${config.bg} border ${config.border} shadow-2xl max-w-sm animate-slide-in`}>
+      <div className="flex items-start gap-3">
+        <span className="text-2xl">{config.icon}</span>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-white">{config.title}</p>
+          <p className="text-sm text-white/80 truncate">{user}</p>
+          {amount > 0 && <p className="text-lg font-bold text-white mt-1">{money(amount)}</p>}
+          <p className="text-xs text-white/60 mt-2">{formatDate(data?.created_at)}</p>
         </div>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+        <button onClick={onClose} className="text-white/60 hover:text-white text-xl leading-none">×</button>
       </div>
     </div>
   );
 }
+
+function StatCard({ icon, label, value, color }) {
+  const colors = {
+    amber: 'from-amber-500 to-amber-600 text-amber-400',
+    purple: 'from-purple-500 to-purple-600 text-purple-400',
+    cyan: 'from-cyan-500 to-blue-500 text-cyan-400',
+    slate: 'from-slate-500 to-slate-600 text-slate-400',
+  };
+
+  return (
+    <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-4 hover:border-slate-600 transition-colors">
+      <div className={`flex items-center gap-2 text-sm font-medium ${colors[color].split(' ')[2]}`}>
+        <span className="text-lg">{icon}</span>
+        {label}
+      </div>
+      <div className={`text-3xl font-bold mt-2 bg-gradient-to-r ${colors[color]} bg-clip-text text-transparent`}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+// ============ MAIN COMPONENT ============
 
 export default function AdminDashboard() {
   const [deposits, setDeposits] = useState([]);
@@ -188,7 +201,6 @@ export default function AdminDashboard() {
     fetchData();
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
 
-    // Realtime subscriptions
     const depCh = supabase.channel('d')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'transaksi_deposit' }, (p) => {
         if (p.eventType === 'INSERT') { setDeposits(prev => [p.new, ...prev]); addToast({ table: 'transaksi_deposit', new: p.new }); }
@@ -226,230 +238,323 @@ export default function AdminDashboard() {
     setProcessing(null);
   };
 
-  // Stats
   const pendingDep = deposits.filter(d => d.status?.toUpperCase() === 'PENDING').length;
   const pendingWd = withdrawals.filter(w => w.status?.toUpperCase() === 'PENDING').length;
   const activeRooms = rooms.filter(r => !['SELESAI', 'COMPLETED', 'RELEASED', 'CANCELLED', 'REJECTED'].includes(r.status_transaksi?.toUpperCase())).length;
   const totalUsers = users.length;
 
-  // Filtered
   const q = query.toLowerCase();
   const fDep = q ? deposits.filter(d => d.nama_user?.toLowerCase().includes(q) || String(d.id).includes(q)) : deposits;
   const fWd = q ? withdrawals.filter(w => w.nama_user?.toLowerCase().includes(q) || String(w.id).includes(q)) : withdrawals;
   const fRoom = q ? rooms.filter(r => (r.nama_seller || '').toLowerCase().includes(q) || (r.nama_buyer || '').toLowerCase().includes(q) || (r.id_room || '').toLowerCase().includes(q) || String(r.id).includes(q)) : rooms;
 
-  const Badge = (s) => { const b = badgeStatus(s); return <span style={{ padding: '4px 10px', borderRadius: '9999px', fontSize: '12px', fontWeight: '500', background: b.bg, color: b.color, border: `1px solid ${b.border}` }}>{getStatusLabel(s)}</span>; };
-  const Btn = (v, onClick, disabled, label) => <button onClick={onClick} disabled={disabled} style={S.btn(v, disabled)}>{label}</button>;
+  const tabs = [
+    { id: 'rooms', label: 'Room', icon: '🏠', count: activeRooms },
+    { id: 'deposits', label: 'Deposit', icon: '💰', count: pendingDep },
+    { id: 'withdrawals', label: 'WD', icon: '🏧', count: pendingWd },
+    { id: 'users', label: 'User', icon: '👥', count: totalUsers },
+  ];
 
   if (loading) return (
-    <main style={S.container}>
-      <div style={S.center}><div style={S.spinner}></div><p style={{ color: '#94a3b8', marginTop: '16px' }}>Memuat dashboard...</p></div>
-    </main>
+    <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-12 h-12 border-4 border-slate-700 border-t-cyan-500 rounded-full animate-spin mx-auto"></div>
+        <p className="text-slate-400 mt-4">Memuat dashboard...</p>
+      </div>
+    </div>
   );
 
   return (
-    <div style={S.container}>
-      <style>{`@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } } * { box-sizing: border-box; } body { margin: 0; }`}</style>
-
-      {toasts.map(t => <Toast key={t.id} n={t} onClose={() => setToasts(p => p.filter(x => x.id !== t.id))} />)}
+    <div className="min-h-screen bg-slate-900">
+      {/* Toasts */}
+      {toasts.map(t => (
+        <Toast key={t.id} notification={t} onClose={() => setToasts(p => p.filter(x => x.id !== t.id))} />
+      ))}
 
       {/* Header */}
-      <header style={S.header}>
-        <div style={S.headerInner}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <h1 style={{ fontSize: '24px', fontWeight: '700', margin: 0 }}>Rekber-Game Admin</h1>
-              <div style={S.liveBadge}>
-                <div style={S.dot(live)}></div>
-                <span style={{ color: live ? '#22c55e' : '#ef4444' }}>{live ? 'Live' : 'Connecting...'}</span>
+      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3">
+                <h1 className="text-xl sm:text-2xl font-bold text-white">Rekber-Game Admin</h1>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 rounded-full text-xs">
+                  <span className={`w-2 h-2 rounded-full ${live ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></span>
+                  <span className={live ? 'text-emerald-400' : 'text-red-400'}>
+                    {live ? 'Live' : 'Connecting...'}
+                  </span>
+                </div>
               </div>
+              <p className="text-slate-500 text-sm mt-1">Dashboard real-time monitoring</p>
             </div>
-            <p style={{ color: '#94a3b8', fontSize: '14px', marginTop: '4px' }}>Dashboard real-time monitoring</p>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <input type="text" placeholder="Cari..." value={query} onChange={e => setQuery(e.target.value)} style={S.search} />
-            <button onClick={fetchData} style={{ ...S.btn('primary'), padding: '8px 16px' }}>🔄 Refresh</button>
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Cari..."
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  className="w-48 sm:w-64 px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
+                />
+                {query && (
+                  <button
+                    onClick={() => setQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+              <Button onClick={fetchData}>
+                🔄 Refresh
+              </Button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Message */}
+      {/* Message Alert */}
       {message && (
-        <div style={{ maxWidth: '1400px', margin: '16px auto', padding: '0 24px' }}>
-          <div style={{ padding: '12px 16px', borderRadius: '8px', background: message.type === 'error' ? 'rgba(127,29,29,0.5)' : 'rgba(6,78,59,0.5)', border: `1px solid ${message.type === 'error' ? '#7f1d1d' : '#065f46'}`, color: message.type === 'error' ? '#fca5a5' : '#a7f3d0', fontSize: '14px' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-4">
+          <div className={`p-4 rounded-lg border ${
+            message.type === 'error'
+              ? 'bg-red-500/10 border-red-500/30 text-red-400'
+              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+          }`}>
             {message.text}
           </div>
         </div>
       )}
 
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '24px' }}>
-        {/* Stats */}
-        <div style={S.grid}>
-          <div style={S.card}><div style={{ ...S.cardLabel, color: '#fbbf24' }}>💰 Deposit</div><div style={{ ...S.cardValue, color: '#fbbf24' }}>{pendingDep}</div></div>
-          <div style={S.card}><div style={{ ...S.cardLabel, color: '#a855f7' }}>🏧 WD</div><div style={{ ...S.cardValue, color: '#a855f7' }}>{pendingWd}</div></div>
-          <div style={S.card}><div style={{ ...S.cardLabel, color: '#22d3ee' }}>🏠 Room Aktif</div><div style={{ ...S.cardValue, color: '#22d3ee' }}>{activeRooms}</div></div>
-          <div style={S.card}><div style={{ ...S.cardLabel, color: '#94a3b8' }}>👥 User</div><div style={{ ...S.cardValue, color: '#94a3b8' }}>{totalUsers}</div></div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <StatCard icon="💰" label="Deposit Pending" value={pendingDep} color="amber" />
+          <StatCard icon="🏧" label="WD Pending" value={pendingWd} color="purple" />
+          <StatCard icon="🏠" label="Room Aktif" value={activeRooms} color="cyan" />
+          <StatCard icon="👥" label="Total User" value={totalUsers} color="slate" />
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid #1e293b', marginBottom: '24px' }}>
-          <button onClick={() => setActiveTab('rooms')} style={S.tab(activeTab === 'rooms')}>🏠 Room {activeRooms > 0 && <span style={{ marginLeft: '6px', background: '#dc2626', color: '#fff', fontSize: '11px', padding: '2px 6px', borderRadius: '9999px' }}>{activeRooms}</span>}</button>
-          <button onClick={() => setActiveTab('deposits')} style={S.tab(activeTab === 'deposits')}>💰 Deposit</button>
-          <button onClick={() => setActiveTab('withdrawals')} style={S.tab(activeTab === 'withdrawals')}>🏧 WD</button>
-          <button onClick={() => setActiveTab('users')} style={S.tab(activeTab === 'users')}>👥 User</button>
+        <div className="flex gap-1 border-b border-slate-800 mb-6 overflow-x-auto">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`
+                flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap
+                border-b-2 transition-all
+                ${activeTab === tab.id
+                  ? 'text-cyan-400 border-cyan-400'
+                  : 'text-slate-400 border-transparent hover:text-slate-300'
+                }
+              `}
+            >
+              <span>{tab.icon}</span>
+              {tab.label}
+              {tab.count > 0 && activeTab !== tab.id && (
+                <span className={`px-2 py-0.5 rounded-full text-xs ${
+                  tab.id === 'rooms' ? 'bg-red-500' : 'bg-amber-500'
+                } text-white`}>
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
 
         {/* ROOMS TABLE */}
         {activeTab === 'rooms' && (
-          <div style={S.tableWrapper}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>
-                <th style={S.th}>ID</th>
-                <th style={S.th}>Room</th>
-                <th style={S.th}>Key</th>
-                <th style={S.th}>Seller</th>
-                <th style={S.th}>Buyer</th>
-                <th style={S.th}>Nominal</th>
-                <th style={S.th}>Status</th>
-                <th style={S.th}>Keterangan</th>
-                <th style={S.th}>Waktu</th>
-                <th style={{ ...S.th, textAlign: 'center' }}>Aksi</th>
-              </tr></thead>
-              <tbody>
-                {fRoom.length === 0 ? <tr><td colSpan="10" style={{ ...S.td, textAlign: 'center', color: '#64748b', padding: '48px' }}>Tidak ada room</td></tr>
-                  : fRoom.map(r => (
-                    <tr key={r.id}>
-                      <td style={{ ...S.td, fontFamily: 'monospace', fontSize: '12px', color: '#64748b' }}>#{r.id}</td>
-                      <td style={S.td}><span style={{ fontFamily: 'monospace', background: '#1e293b', padding: '2px 8px', borderRadius: '4px', fontSize: '13px' }}>{r.id_room}</span></td>
-                      <td style={{ ...S.td, fontFamily: 'monospace', color: S.amber }}>{r.key_room}</td>
-                      <td style={S.td}>{r.nama_seller}</td>
-                      <td style={S.td}>{r.nama_buyer || <span style={{ color: '#64748b' }}>-</span>}</td>
-                      <td style={{ ...S.td, color: S.green, fontWeight: '600' }}>{money(r.nominal_transaksi)}</td>
-                      <td style={S.td}><Badge s={r.status_transaksi} /></td>
-                      <td style={{ ...S.td, fontSize: '12px', color: '#94a3b8' }}>{r.keterangan || '-'}</td>
-                      <td style={{ ...S.td, fontSize: '12px', color: '#64748b' }}>{formatDate(r.created_at)}</td>
-                      <td style={{ ...S.td, textAlign: 'center' }}>
+          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-800/80">
+                    <th className="px-4 py-3 text-left">ID</th>
+                    <th className="px-4 py-3 text-left">Room</th>
+                    <th className="px-4 py-3 text-left">Key</th>
+                    <th className="px-4 py-3 text-left">Seller</th>
+                    <th className="px-4 py-3 text-left">Buyer</th>
+                    <th className="px-4 py-3 text-left">Nominal</th>
+                    <th className="px-4 py-3 text-left">Status</th>
+                    <th className="px-4 py-3 text-left hidden lg:table-cell">Keterangan</th>
+                    <th className="px-4 py-3 text-left">Waktu</th>
+                    <th className="px-4 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {fRoom.length === 0 ? (
+                    <tr>
+                      <td colSpan="10" className="px-4 py-12 text-center text-slate-500">Tidak ada room</td>
+                    </tr>
+                  ) : fRoom.map(r => (
+                    <tr key={r.id} className="hover:bg-slate-800/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">#{r.id}</td>
+                      <td className="px-4 py-3">
+                        <span className="font-mono text-sm bg-slate-700 px-2 py-1 rounded">{r.id_room}</span>
+                      </td>
+                      <td className="px-4 py-3 font-mono text-amber-400">{r.key_room}</td>
+                      <td className="px-4 py-3">{r.nama_seller}</td>
+                      <td className="px-4 py-3">{r.nama_buyer || <span className="text-slate-500">-</span>}</td>
+                      <td className="px-4 py-3 text-emerald-400 font-semibold">{money(r.nominal_transaksi)}</td>
+                      <td className="px-4 py-3"><StatusBadge status={r.status_transaksi} /></td>
+                      <td className="px-4 py-3 text-sm text-slate-400 hidden lg:table-cell">{r.keterangan || '-'}</td>
+                      <td className="px-4 py-3 text-sm text-slate-500">{formatDate(r.created_at)}</td>
+                      <td className="px-4 py-3">
                         {!['SELESAI', 'COMPLETED', 'RELEASED', 'CANCELLED', 'REJECTED'].includes(r.status_transaksi?.toUpperCase()) && (
-                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                          <div className="flex items-center justify-center gap-2">
                             {r.nama_buyer && r.nama_buyer !== 'BELUM_ADA' && r.status_transaksi === 'MENUNGGU_DANA' && (
-                              <Btn v="info" label="🔒 Lock" onClick={() => handleAction('room', r.id, 'lock')} disabled={processing === r.id} />
+                              <Button variant="info" disabled={processing === r.id} onClick={() => handleAction('room', r.id, 'lock')}>
+                                🔒 Lock
+                              </Button>
                             )}
                             {r.status_transaksi === 'LOCKED' && (
-                              <Btn v="primary" label="✅ Release" onClick={() => handleAction('room', r.id, 'release')} disabled={processing === r.id} />
+                              <Button variant="primary" disabled={processing === r.id} onClick={() => handleAction('room', r.id, 'release')}>
+                                ✅ Release
+                              </Button>
                             )}
-                            <Btn v="danger" label="✕ Cancel" onClick={() => handleAction('room', r.id, 'cancel')} disabled={processing === r.id} />
+                            <Button variant="danger" disabled={processing === r.id} onClick={() => handleAction('room', r.id, 'cancel')}>
+                              ✕ Cancel
+                            </Button>
                           </div>
                         )}
                       </td>
                     </tr>
                   ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {/* DEPOSITS TABLE */}
         {activeTab === 'deposits' && (
-          <div style={S.tableWrapper}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>
-                <th style={S.th}>ID</th>
-                <th style={S.th}>User</th>
-                <th style={S.th}>Jumlah</th>
-                <th style={S.th}>Status</th>
-                <th style={S.th}>Waktu</th>
-                <th style={{ ...S.th, textAlign: 'center' }}>Aksi</th>
-              </tr></thead>
-              <tbody>
-                {fDep.length === 0 ? <tr><td colSpan="6" style={{ ...S.td, textAlign: 'center', color: '#64748b', padding: '48px' }}>Tidak ada deposit</td></tr>
-                  : fDep.map(d => (
-                    <tr key={d.id}>
-                      <td style={{ ...S.td, fontFamily: 'monospace', fontSize: '12px', color: '#64748b' }}>#{d.id}</td>
-                      <td style={S.td}>{d.nama_user}</td>
-                      <td style={{ ...S.td, color: S.green, fontWeight: '600' }}>{money(d.jumlah_deposit)}</td>
-                      <td style={S.td}><Badge s={d.status} /></td>
-                      <td style={{ ...S.td, fontSize: '12px', color: '#64748b' }}>{formatDate(d.created_at)}</td>
-                      <td style={{ ...S.td, textAlign: 'center' }}>
+          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-800/80">
+                    <th className="px-4 py-3 text-left">ID</th>
+                    <th className="px-4 py-3 text-left">User</th>
+                    <th className="px-4 py-3 text-left">Jumlah</th>
+                    <th className="px-4 py-3 text-left">Status</th>
+                    <th className="px-4 py-3 text-left">Waktu</th>
+                    <th className="px-4 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {fDep.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="px-4 py-12 text-center text-slate-500">Tidak ada deposit</td>
+                    </tr>
+                  ) : fDep.map(d => (
+                    <tr key={d.id} className="hover:bg-slate-800/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">#{d.id}</td>
+                      <td className="px-4 py-3">{d.nama_user}</td>
+                      <td className="px-4 py-3 text-emerald-400 font-semibold">{money(d.jumlah_deposit)}</td>
+                      <td className="px-4 py-3"><StatusBadge status={d.status} /></td>
+                      <td className="px-4 py-3 text-sm text-slate-500">{formatDate(d.created_at)}</td>
+                      <td className="px-4 py-3">
                         {d.status?.toUpperCase() === 'PENDING' && (
-                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                            <Btn v="primary" label="✓" onClick={() => handleAction('deposit', d.id, 'approve')} disabled={processing === d.id} />
-                            <Btn v="danger" label="✕" onClick={() => handleAction('deposit', d.id, 'reject')} disabled={processing === d.id} />
+                          <div className="flex items-center justify-center gap-2">
+                            <Button variant="primary" disabled={processing === d.id} onClick={() => handleAction('deposit', d.id, 'approve')}>
+                              ✓ Approve
+                            </Button>
+                            <Button variant="danger" disabled={processing === d.id} onClick={() => handleAction('deposit', d.id, 'reject')}>
+                              ✕ Reject
+                            </Button>
                           </div>
                         )}
                       </td>
                     </tr>
                   ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {/* WITHDRAWALS TABLE */}
         {activeTab === 'withdrawals' && (
-          <div style={S.tableWrapper}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>
-                <th style={S.th}>ID</th>
-                <th style={S.th}>User</th>
-                <th style={S.th}>Jumlah</th>
-                <th style={S.th}>Bank</th>
-                <th style={S.th}>Rekening</th>
-                <th style={S.th}>Status</th>
-                <th style={S.th}>Waktu</th>
-                <th style={{ ...S.th, textAlign: 'center' }}>Aksi</th>
-              </tr></thead>
-              <tbody>
-                {fWd.length === 0 ? <tr><td colSpan="8" style={{ ...S.td, textAlign: 'center', color: '#64748b', padding: '48px' }}>Tidak ada penarikan</td></tr>
-                  : fWd.map(w => (
-                    <tr key={w.id}>
-                      <td style={{ ...S.td, fontFamily: 'monospace', fontSize: '12px', color: '#64748b' }}>#{w.id}</td>
-                      <td style={S.td}>{w.nama_user}</td>
-                      <td style={{ ...S.td, color: S.red, fontWeight: '600' }}>{money(w.jumlah_penarikan)}</td>
-                      <td style={S.td}>{w.nama_bank}</td>
-                      <td style={{ ...S.td, fontFamily: 'monospace', fontSize: '12px' }}>{w.nomor_rekening}</td>
-                      <td style={S.td}><Badge s={w.status} /></td>
-                      <td style={{ ...S.td, fontSize: '12px', color: '#64748b' }}>{formatDate(w.created_at)}</td>
-                      <td style={{ ...S.td, textAlign: 'center' }}>
+          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-800/80">
+                    <th className="px-4 py-3 text-left">ID</th>
+                    <th className="px-4 py-3 text-left">User</th>
+                    <th className="px-4 py-3 text-left">Jumlah</th>
+                    <th className="px-4 py-3 text-left">Bank</th>
+                    <th className="px-4 py-3 text-left">Rekening</th>
+                    <th className="px-4 py-3 text-left">Status</th>
+                    <th className="px-4 py-3 text-left">Waktu</th>
+                    <th className="px-4 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {fWd.length === 0 ? (
+                    <tr>
+                      <td colSpan="8" className="px-4 py-12 text-center text-slate-500">Tidak ada penarikan</td>
+                    </tr>
+                  ) : fWd.map(w => (
+                    <tr key={w.id} className="hover:bg-slate-800/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">#{w.id}</td>
+                      <td className="px-4 py-3">{w.nama_user}</td>
+                      <td className="px-4 py-3 text-red-400 font-semibold">{money(w.jumlah_penarikan)}</td>
+                      <td className="px-4 py-3">{w.nama_bank}</td>
+                      <td className="px-4 py-3 font-mono text-sm">{w.nomor_rekening}</td>
+                      <td className="px-4 py-3"><StatusBadge status={w.status} /></td>
+                      <td className="px-4 py-3 text-sm text-slate-500">{formatDate(w.created_at)}</td>
+                      <td className="px-4 py-3">
                         {w.status?.toUpperCase() === 'PENDING' && (
-                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                            <Btn v="primary" label="✓" onClick={() => handleAction('withdrawal', w.id, 'approve')} disabled={processing === w.id} />
-                            <Btn v="danger" label="✕" onClick={() => handleAction('withdrawal', w.id, 'reject')} disabled={processing === w.id} />
+                          <div className="flex items-center justify-center gap-2">
+                            <Button variant="primary" disabled={processing === w.id} onClick={() => handleAction('withdrawal', w.id, 'approve')}>
+                              ✓ Approve
+                            </Button>
+                            <Button variant="danger" disabled={processing === w.id} onClick={() => handleAction('withdrawal', w.id, 'reject')}>
+                              ✕ Reject
+                            </Button>
                           </div>
                         )}
                       </td>
                     </tr>
                   ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {/* USERS TABLE */}
         {activeTab === 'users' && (
-          <div style={S.tableWrapper}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>
-                <th style={S.th}>ID</th>
-                <th style={S.th}>Nama User</th>
-                <th style={S.th}>Saldo</th>
-                <th style={S.th}>No. WA</th>
-                <th style={S.th}>Facebook</th>
-              </tr></thead>
-              <tbody>
-                {users.map(u => (
-                  <tr key={u.id}>
-                    <td style={{ ...S.td, fontFamily: 'monospace', fontSize: '12px', color: '#64748b' }}>#{u.id}</td>
-                    <td style={S.td}>{u.nama_user}</td>
-                    <td style={{ ...S.td, color: S.green, fontWeight: '600' }}>{money(u.saldo_deposit)}</td>
-                    <td style={S.td}>{u.no_wa || '-'}</td>
-                    <td style={S.td}>{u.nama_facebook || '-'}</td>
+          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-slate-800/80">
+                    <th className="px-4 py-3 text-left">ID</th>
+                    <th className="px-4 py-3 text-left">Nama User</th>
+                    <th className="px-4 py-3 text-left">Saldo</th>
+                    <th className="px-4 py-3 text-left">No. WA</th>
+                    <th className="px-4 py-3 text-left hidden md:table-cell">Facebook</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {users.map(u => (
+                    <tr key={u.id} className="hover:bg-slate-800/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500">#{u.id}</td>
+                      <td className="px-4 py-3 font-medium">{u.nama_user}</td>
+                      <td className="px-4 py-3 text-emerald-400 font-semibold">{money(u.saldo_deposit)}</td>
+                      <td className="px-4 py-3">{u.no_wa || '-'}</td>
+                      <td className="px-4 py-3 hidden md:table-cell">{u.nama_facebook || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
