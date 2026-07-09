@@ -431,39 +431,71 @@ export default function AdminDashboard() {
         {activeTab === 'deposits' && (
           <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-slate-800/80">
-                    <th className="px-4 py-3 text-left">ID</th>
-                    <th className="px-4 py-3 text-left">User</th>
-                    <th className="px-4 py-3 text-left">Jumlah</th>
-                    <th className="px-4 py-3 text-left">Status</th>
-                    <th className="px-4 py-3 text-left">Waktu</th>
-                    <th className="px-4 py-3 text-center">Aksi</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">ID</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">User</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">Jumlah</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">Bank</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">Atas Nama</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">Status</th>
+                    <th className="px-4 py-3 text-left font-semibold text-slate-300">Waktu</th>
+                    <th className="px-4 py-3 text-center font-semibold text-slate-300">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-700/50">
                   {fDep.length === 0 ? (
                     <tr>
-                      <td colSpan="6" className="px-4 py-12 text-center text-slate-500">Tidak ada deposit</td>
+                      <td colSpan="8" className="px-4 py-12 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <span className="text-4xl">💰</span>
+                          <p className="text-slate-500">Tidak ada deposit</p>
+                        </div>
+                      </td>
                     </tr>
                   ) : fDep.map(d => (
-                    <tr key={d.id} className="hover:bg-slate-800/50 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs text-slate-500">#{d.id}</td>
-                      <td className="px-4 py-3">{d.nama_user}</td>
-                      <td className="px-4 py-3 text-emerald-400 font-semibold">{money(d.jumlah_deposit)}</td>
+                    <tr key={d.id} className="hover:bg-slate-700/30 transition-colors">
+                      <td className="px-4 py-3">
+                        <span className="font-mono text-xs text-slate-500 bg-slate-800 px-2 py-1 rounded">#{d.id}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-white">{d.nama_user}</div>
+                        <div className="text-xs text-slate-500">{d.no_wa || '-'}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-emerald-400 font-bold text-lg">{money(d.jumlah_deposit)}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="text-white">{d.nama_bank || '-'}</div>
+                        <div className="text-xs text-slate-500">{d.metode_deposit || '-'}</div>
+                      </td>
+                      <td className="px-4 py-3 text-slate-400">{d.atas_nama || '-'}</td>
                       <td className="px-4 py-3"><StatusBadge status={d.status} /></td>
-                      <td className="px-4 py-3 text-sm text-slate-500">{formatDate(d.created_at)}</td>
+                      <td className="px-4 py-3">
+                        <div className="text-sm text-slate-400">{formatDate(d.created_at)}</div>
+                      </td>
                       <td className="px-4 py-3">
                         {d.status?.toUpperCase() === 'PENDING' && (
                           <div className="flex items-center justify-center gap-2">
-                            <Button variant="primary" disabled={processing === d.id} onClick={() => handleAction('deposit', d.id, 'approve')}>
-                              ✓ Approve
-                            </Button>
-                            <Button variant="danger" disabled={processing === d.id} onClick={() => handleAction('deposit', d.id, 'reject')}>
-                              ✕ Reject
-                            </Button>
+                            <button
+                              onClick={() => handleAction('deposit', d.id, 'approve')}
+                              disabled={processing === d.id}
+                              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition-colors"
+                            >
+                              {processing === d.id ? '...' : '✓ Approve'}
+                            </button>
+                            <button
+                              onClick={() => handleAction('deposit', d.id, 'reject')}
+                              disabled={processing === d.id}
+                              className="px-3 py-1.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition-colors"
+                            >
+                              {processing === d.id ? '...' : '✕ Reject'}
+                            </button>
                           </div>
+                        )}
+                        {d.status?.toUpperCase() !== 'PENDING' && (
+                          <span className="text-xs text-slate-500">-</span>
                         )}
                       </td>
                     </tr>
@@ -471,6 +503,11 @@ export default function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+            {fDep.length > 0 && (
+              <div className="px-4 py-3 bg-slate-800/50 border-t border-slate-700/50 text-sm text-slate-500">
+                Total: {fDep.length} deposit
+              </div>
+            )}
           </div>
         )}
 
